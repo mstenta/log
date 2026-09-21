@@ -94,13 +94,7 @@ abstract class LogStateChangeBase extends EntityActionBase {
       $transition = $workflow->findTransition($state_item->getOriginalId(), $this->targetState);
       $result = $result->orIf(AccessResult::forbiddenIf(
         empty($transition) || !$state_item->isTransitionAllowed($transition->getId()),
-        $this->t(
-          'The state transition from %original_state to %target_state is not allowed.',
-          [
-            '%original' => $state_item->getOriginalLabel(),
-            '%target_state' => $target_state->getLabel(),
-          ],
-        ),
+        'The state transition from ' . $state_item->getId() . ' to ' . $target_state->getId() . ' is not allowed.',
       ));
     }
 
