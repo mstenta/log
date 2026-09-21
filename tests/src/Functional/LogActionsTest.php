@@ -20,6 +20,9 @@ class LogActionsTest extends LogTestBase {
    */
   public function testCloneSingleLog() {
 
+    // Get log entity storage.
+    $log_storage = \Drupal::entityTypeManager()->getStorage('log');
+
     // Create new user.
     $original_user = $this->createUser([], 'Original user');
     $this->assertNotEquals($this->loggedInUser->id(), $original_user->id());
@@ -35,7 +38,7 @@ class LogActionsTest extends LogTestBase {
     ]);
     $log->save();
 
-    $num_of_logs = $this->storage->getQuery()->count()->accessCheck(TRUE)->execute();
+    $num_of_logs = $log_storage->getQuery()->count()->accessCheck(TRUE)->execute();
     $this->assertEquals(1, $num_of_logs, 'There is one log in the system.');
 
     $edit = [];
@@ -56,7 +59,7 @@ class LogActionsTest extends LogTestBase {
     $this->assertSession()->addressEquals('admin/content/log');
     $this->assertSession()->pageTextContains('Cloned 1 log');
     /** @var \Drupal\log\Entity\LogInterface[] $logs */
-    $logs = $this->storage->loadMultiple();
+    $logs = $log_storage->loadMultiple();
     $this->assertEquals(2, count($logs), 'There are two logs in the system.');
     $this->assertEquals($this->loggedInUser->id(), $logs[2]->getOwnerId(), 'Owner on the new log has been updated.');
     $this->assertEquals($new_timestamp, $logs[2]->get('timestamp')->value, 'Timestamp on the new log has been updated.');
@@ -67,6 +70,9 @@ class LogActionsTest extends LogTestBase {
    * Tests cloning multiple logs.
    */
   public function testCloneMultipleLogs() {
+
+    // Get log entity storage.
+    $log_storage = \Drupal::entityTypeManager()->getStorage('log');
 
     // Create new user.
     $original_user = $this->createUser([], 'Original user');
@@ -87,7 +93,7 @@ class LogActionsTest extends LogTestBase {
       $original_logs[$log->id()] = $log;
     }
 
-    $num_of_logs = $this->storage->getQuery()->count()->accessCheck(TRUE)->execute();
+    $num_of_logs = $log_storage->getQuery()->count()->accessCheck(TRUE)->execute();
     $this->assertEquals(3, $num_of_logs, 'There are three logs in the system.');
 
     $edit = [];
@@ -112,7 +118,7 @@ class LogActionsTest extends LogTestBase {
     $this->assertSession()->pageTextContains('Cloned 3 logs');
 
     /** @var \Drupal\log\Entity\LogInterface[] $logs */
-    $logs = $this->storage->loadMultiple();
+    $logs = $log_storage->loadMultiple();
     $this->assertEquals(6, count($logs), 'There are six logs in the system.');
     // Filter out original logs.
     $cloned_logs = array_filter($logs, function ($log) use ($original_logs) {
@@ -140,6 +146,10 @@ class LogActionsTest extends LogTestBase {
    * Tests rescheduling a single log to an absolute date.
    */
   public function testRescheduleSingleLogAbsolute() {
+
+    // Get log entity storage.
+    $log_storage = \Drupal::entityTypeManager()->getStorage('log');
+
     $timestamp = \Drupal::time()->getRequestTime();
 
     $log = $this->createLogEntity([
@@ -150,7 +160,7 @@ class LogActionsTest extends LogTestBase {
     ]);
     $log->save();
 
-    $num_of_logs = $this->storage->getQuery()->count()->accessCheck(TRUE)->execute();
+    $num_of_logs = $log_storage->getQuery()->count()->accessCheck(TRUE)->execute();
     $this->assertEquals(1, $num_of_logs, 'There is one log in the system.');
 
     $edit = [];
@@ -172,7 +182,7 @@ class LogActionsTest extends LogTestBase {
     $this->assertSession()->pageTextContains('Rescheduled 1 log');
 
     /** @var \Drupal\log\Entity\LogInterface[] $logs */
-    $logs = $this->storage->loadMultiple();
+    $logs = $log_storage->loadMultiple();
     $this->assertEquals(1, $num_of_logs, 'There is one log in the system.');
     $log = reset($logs);
     $this->assertEquals($new_timestamp, $log->get('timestamp')->value, 'Timestamp on the log has changed.');
@@ -186,6 +196,10 @@ class LogActionsTest extends LogTestBase {
    * Tests rescheduling multiple logs to an absolute date.
    */
   public function testRescheduleMultipleLogsAbsolute() {
+
+    // Get log entity storage.
+    $log_storage = \Drupal::entityTypeManager()->getStorage('log');
+
     $timestamp = \Drupal::time()->getRequestTime();
     for ($i = 0; $i < 3; $i++) {
       $timestamp = strtotime(date('Y-n-j', strtotime('+1 day', $timestamp)));
@@ -198,7 +212,7 @@ class LogActionsTest extends LogTestBase {
       $log->save();
     }
 
-    $num_of_logs = $this->storage->getQuery()->count()->accessCheck(TRUE)->execute();
+    $num_of_logs = $log_storage->getQuery()->count()->accessCheck(TRUE)->execute();
     $this->assertEquals(3, $num_of_logs, 'There are three logs in the system.');
 
     $edit = [];
@@ -223,7 +237,7 @@ class LogActionsTest extends LogTestBase {
     $this->assertSession()->pageTextContains('Rescheduled 3 logs');
 
     /** @var \Drupal\log\Entity\LogInterface[] $logs */
-    $logs = $this->storage->loadMultiple();
+    $logs = $log_storage->loadMultiple();
     $this->assertEquals(3, count($logs), 'There are three logs in the system.');
     foreach ($logs as $log) {
       $this->assertEquals($new_timestamp, $log->get('timestamp')->value, 'Timestamp on the log has changed.');
@@ -238,6 +252,10 @@ class LogActionsTest extends LogTestBase {
    * Tests rescheduling a single log to an relative date.
    */
   public function testRescheduleSingleLogRelative() {
+
+    // Get log entity storage.
+    $log_storage = \Drupal::entityTypeManager()->getStorage('log');
+
     $timestamp = \Drupal::time()->getRequestTime();
 
     $log = $this->createLogEntity([
@@ -248,7 +266,7 @@ class LogActionsTest extends LogTestBase {
     ]);
     $log->save();
 
-    $num_of_logs = $this->storage->getQuery()->count()->accessCheck(TRUE)->execute();
+    $num_of_logs = $log_storage->getQuery()->count()->accessCheck(TRUE)->execute();
     $this->assertEquals(1, $num_of_logs, 'There is one log in the system.');
 
     $edit = [];
@@ -279,7 +297,7 @@ class LogActionsTest extends LogTestBase {
     $this->assertSession()->pageTextContains('Rescheduled 1 log');
 
     /** @var \Drupal\log\Entity\LogInterface[] $logs */
-    $logs = $this->storage->loadMultiple();
+    $logs = $log_storage->loadMultiple();
     $this->assertEquals(1, $num_of_logs, 'There is one log in the system.');
     $log = reset($logs);
     $this->assertEquals($new_timestamp, $log->get('timestamp')->value, 'Timestamp on the log has changed.');
@@ -293,6 +311,10 @@ class LogActionsTest extends LogTestBase {
    * Tests rescheduling multiple logs to an relative date.
    */
   public function testRescheduleMultipleLogsRelative() {
+
+    // Get log entity storage.
+    $log_storage = \Drupal::entityTypeManager()->getStorage('log');
+
     $timestamp = \Drupal::time()->getRequestTime();
     $expected_timestamps = [];
     for ($i = 0; $i < 3; $i++) {
@@ -310,7 +332,7 @@ class LogActionsTest extends LogTestBase {
       $expected_timestamps[$log->id()] = $new_timestamp;
     }
 
-    $num_of_logs = $this->storage->getQuery()->count()->accessCheck(TRUE)->execute();
+    $num_of_logs = $log_storage->getQuery()->count()->accessCheck(TRUE)->execute();
     $this->assertEquals(3, $num_of_logs, 'There are three logs in the system.');
 
     $edit = [];
@@ -335,7 +357,7 @@ class LogActionsTest extends LogTestBase {
     $this->assertSession()->pageTextContains('Rescheduled 3 logs');
 
     /** @var \Drupal\log\Entity\LogInterface[] $logs */
-    $logs = $this->storage->loadMultiple();
+    $logs = $log_storage->loadMultiple();
     $this->assertEquals(3, count($logs), 'There are three logs in the system.');
     foreach ($logs as $log) {
       $this->assertEquals($expected_timestamps[$log->id()], $log->get('timestamp')->value, 'Timestamp on the log has changed.');

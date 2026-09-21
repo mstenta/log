@@ -52,9 +52,6 @@ abstract class LogTestBase extends BrowserTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
-    /** @var \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager */
-    $entity_type_manager = $this->container->get('entity_type.manager');
-    $this->storage = $entity_type_manager->getStorage('log');
     $this->adminUser = $this->drupalCreateUser($this->getAdministratorPermissions());
     $this->drupalLogin($this->adminUser);
     drupal_flush_all_caches();
@@ -91,7 +88,7 @@ abstract class LogTestBase extends BrowserTestBase {
    */
   protected function createLogEntity(array $values = []) {
     /** @var \Drupal\log\Entity\LogInterface $entity */
-    $entity = $this->storage->create($values + [
+    $entity = \Drupal::entityTypeManager()->getStorage('log')->create($values + [
       'name' => $this->randomMachineName(),
       'created' => \Drupal::time()->getRequestTime(),
       'type' => 'default',

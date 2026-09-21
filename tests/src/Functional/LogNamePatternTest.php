@@ -21,19 +21,23 @@ class LogNamePatternTest extends LogTestBase {
    * Tests creating a log entity without name.
    */
   public function testCreateLogWithoutName() {
+
+    // Get log entity storage.
+    $log_storage = \Drupal::entityTypeManager()->getStorage('log');
+
     $edit = [
       'status' => 'done',
     ];
     $this->drupalGet('log/add/name_pattern');
     $this->submitForm($edit, 'Save');
 
-    $result = $this->storage
+    $result = $log_storage
       ->getQuery()
       ->range(0, 1)
       ->accessCheck(TRUE)
       ->execute();
     $log_id = reset($result);
-    $log = $this->storage->load($log_id);
+    $log = $log_storage->load($log_id);
     $this->assertEquals($log->label(), $log_id . ' done', 'Log name is the pattern and not the name.');
 
     $this->drupalGet($log->toUrl('canonical'));
@@ -45,6 +49,10 @@ class LogNamePatternTest extends LogTestBase {
    * Tests creating a log entity with name.
    */
   public function testCreateLogWithName() {
+
+    // Get log entity storage.
+    $log_storage = \Drupal::entityTypeManager()->getStorage('log');
+
     $name = $this->randomMachineName();
     $edit = [
       'name[0][value]' => $name,
@@ -53,14 +61,14 @@ class LogNamePatternTest extends LogTestBase {
 
     $this->submitForm($edit, 'Save');
 
-    $result = $this->storage
+    $result = $log_storage
       ->getQuery()
       ->range(0, 1)
       ->accessCheck(TRUE)
       ->execute();
     $log_id = reset($result);
     /** @var \Drupal\log\Entity\LogInterface $log */
-    $log = $this->storage->load($log_id);
+    $log = $log_storage->load($log_id);
     $this->assertEquals($log->get('name')->value, $name, 'Log name is the pattern and not the name.');
 
     $this->drupalGet($log->toUrl('canonical'));

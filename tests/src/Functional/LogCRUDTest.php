@@ -38,6 +38,10 @@ class LogCRUDTest extends LogTestBase {
    * Create Log entity.
    */
   public function testCreateLog() {
+
+    // Get log entity storage.
+    $log_storage = \Drupal::entityTypeManager()->getStorage('log');
+
     $assert_session = $this->assertSession();
     $name = $this->randomMachineName();
     $edit = [
@@ -47,14 +51,14 @@ class LogCRUDTest extends LogTestBase {
 
     $this->submitForm($edit, 'Save');
 
-    $result = $this->storage
+    $result = $log_storage
       ->getQuery()
       ->range(0, 1)
       ->accessCheck(TRUE)
       ->execute();
     $log_id = reset($result);
     /** @var \Drupal\log\Entity\LogInterface $log */
-    $log = $this->storage->load($log_id);
+    $log = $log_storage->load($log_id);
     $this->assertEquals($log->get('name')->value, $name, 'Log has been saved.');
 
     $assert_session->pageTextContains("Saved log: $name");
@@ -100,6 +104,10 @@ class LogCRUDTest extends LogTestBase {
    * Delete log entity.
    */
   public function testDeleteLog() {
+
+    // Get log entity storage.
+    $log_storage = \Drupal::entityTypeManager()->getStorage('log');
+
     $log = $this->createLogEntity();
     $log->save();
 
@@ -112,7 +120,7 @@ class LogCRUDTest extends LogTestBase {
       '@entity-type' => $log->getEntityType()->getSingularLabel(),
       '%label' => $label,
     ]));
-    $this->assertNull($this->storage->load($log_id));
+    $this->assertNull($log_storage->load($log_id));
   }
 
 }
