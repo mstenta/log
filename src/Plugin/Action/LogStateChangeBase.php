@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\log\Plugin\Action;
 
+use Drupal\Component\Render\FormattableMarkup;
 use Drupal\Core\Access\AccessResult;
 use Drupal\Core\Action\Plugin\Action\EntityActionBase;
 use Drupal\Core\Session\AccountInterface;
@@ -80,13 +81,13 @@ abstract class LogStateChangeBase extends EntityActionBase {
     // Deny access if the workflow does not support the target state.
     if (empty($target_state)) {
       $result = $result->orIf(AccessResult::forbidden(
-        $this->t(
-          'The %workflow workflow does not support the %target_state state.',
+        (string) new FormattableMarkup(
+          'The @workflow workflow does not support the @target_state state.',
           [
-            '%workflow' => $workflow->getLabel(),
-            '%target_state' => $this->targetState,
+            '@workflow' => $workflow->getLabel(),
+            '@target_state' => $this->targetState,
           ],
-        )->render(),
+        ),
       ));
     }
     // Else check that a transition exists to the desired target state.
